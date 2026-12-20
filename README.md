@@ -6,7 +6,7 @@ Truckfolio = **Truck + Portfolio**，一个专门用来整理卡车摄影作品�
 
 最早是给自己拍车用的，后来发现还挺顺手，就顺便发出来了 ✧
 
-> 当前版本：**v0.4.1**
+> 当前版本：**v0.4.2**
 > 界面语言：**中文 / English**
 > 遇到小虫子的话，欢迎来 [GitHub Issues](https://github.com/GaGateway/Truckfolio/issues) 抓给我们 🐛
 
@@ -64,6 +64,16 @@ Truckfolio 预置了常见卡车品牌和车型数据（Scania、Mercedes-Benz�
 ### 🔍 照片查看器
 
 支持滚轮缩放、拖动平移、双击缩放、缩放按钮控制，macOS 还支持触控板双指平移和捏合缩放。
+
+### 🏷️ 同框的车也能标出来啦
+
+拍奔驰的时候，旁边那辆斯堪尼亚也入镜了？
+
+图鉴详情页和大图里都有「添加其他车辆」。搜一下车牌，或者翻翻缩略图，选中那辆斯堪尼亚，再把标签拖到车上就好。
+
+平时标签会藏起来，鼠标靠近才会显示车型和车牌。点一下标签，或者照片下方的车名，就能跳到它的图鉴。
+
+标错了？对准标签按 Delete，或者在「已标记」里点「删除标签」。只会删掉这张照片上的标签哦！owo
 
 ### 🧰 还有这些
 
@@ -155,7 +165,7 @@ Truckfolio = **Truck + Portfolio** — a small tool built specifically for organ
 
 Started as a personal project, then turned out useful enough to share ✧
 
-> Current version: **v0.4.1**
+> Current version: **v0.4.2**
 > Interface language: **Chinese / English**
 > Found a bug? Catch it for us on [GitHub Issues](https://github.com/GaGateway/Truckfolio/issues) 🐛
 
@@ -213,6 +223,16 @@ Deleting a vehicle entry cleans up cached thumbnails automatically. Original pho
 ### 🔍 Photo viewer
 
 Mouse wheel zoom, drag-to-pan, double-click zoom, zoom controls, smooth boundary behavior, and macOS trackpad support (two-finger pan, pinch-to-zoom).
+
+### 🏷️ More than one truck in the shot?
+
+Did a Scania sneak into your photo of a Mercedes-Benz?
+
+Click **Tag another vehicle** on the truck’s page or in the photo viewer. Search by plate or browse the thumbnails, pick the Scania, then drag its tag onto the truck.
+
+Tags stay out of sight until you move the pointer nearby. Click a tag or a truck’s name below the photo to jump to its catalog entry.
+
+Tagged the wrong truck? Hover over the tag and press Delete, or choose **Remove tag** in the **Tagged** list. Only that tag on that photo is removed.
 
 ### 🧰 And more
 
