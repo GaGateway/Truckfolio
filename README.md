@@ -6,7 +6,7 @@ Truckfolio = **Truck + Portfolio**，一个专门用来整理卡车摄影作品�
 
 最早是给自己拍车用的，后来发现还挺顺手，就顺便发出来了 ✧
 
-> 当前版本：**v0.4.2**
+> 当前版本：**v0.4.3**
 > 界面语言：**中文 / English**
 > 遇到小虫子的话，欢迎来 [GitHub Issues](https://github.com/GaGateway/Truckfolio/issues) 抓给我们 🐛
 
@@ -26,6 +26,14 @@ Truckfolio = **Truck + Portfolio**，一个专门用来整理卡车摄影作品�
 每辆车可以记录：拍摄地点、品牌、系列、车型、公司、车牌、马力、编号、底盘、备注。
 
 同一辆车支持关联多张照片，可以设封面、调顺序。
+
+### 🎬 Live Photos · 图鉴里的车会动啦！
+
+拍完照片还顺手录了一段卡车经过的视频？这次也能一起收进图鉴了 ✧
+
+视频可以和照片一起导入，时长不限。挑一段当封面，翻图鉴的时候就能看到它开过去，再开过去，再开过去……
+
+视频会自动静音循环播放，画面上没有播放按钮。滚出屏幕就暂停，翻回来接着播。原视频还在原来的文件夹里，随时可以从图鉴里找到它。
 
 ### 🚛 内置品牌与车型数据库
 
@@ -71,12 +79,13 @@ Truckfolio 预置了常见卡车品牌和车型数据（Scania、Mercedes-Benz�
 
 图鉴详情页和大图里都有「添加其他车辆」。搜一下车牌，或者翻翻缩略图，选中那辆斯堪尼亚，再把标签拖到车上就好。
 
-平时标签会藏起来，鼠标靠近才会显示车型和车牌。点一下标签，或者照片下方的车名，就能跳到它的图鉴。
+平时标签会藏起来，鼠标靠近才会显示车型和车牌。点一下标签，或者照片、视频下方的车名，就能跳到它的图鉴。
 
-标错了？对准标签按 Delete，或者在「已标记」里点「删除标签」。只会删掉这张照片上的标签哦！owo
+标错了？对准标签按 Delete，或者在「已标记」里点「删除标签」。只会删掉当前照片或视频上的这个标签哦！owo
 
 ### 🧰 还有这些
 
+- 在车辆详情页和编辑页，用鼠标滚轮就能横向翻看缩略图
 - 大图 / 中图 / 小图三种图鉴密度
 - 批量选择车辆
 - 重复照片检测
@@ -165,7 +174,7 @@ Truckfolio = **Truck + Portfolio** — a small tool built specifically for organ
 
 Started as a personal project, then turned out useful enough to share ✧
 
-> Current version: **v0.4.2**
+> Current version: **v0.4.3**
 > Interface language: **Chinese / English**
 > Found a bug? Catch it for us on [GitHub Issues](https://github.com/GaGateway/Truckfolio/issues) 🐛
 
@@ -185,6 +194,14 @@ Started as a personal project, then turned out useful enough to share ✧
 Record for each truck: shooting location, brand, series, model, company, license plate, horsepower, fleet number, chassis configuration, and notes.
 
 Multiple photos per truck, with cover selection and drag-to-reorder.
+
+### 🎬 Live Photos · The trucks are moving!
+
+Got a video of that truck rolling past, too? Now you can keep it alongside your photos ✧
+
+Import videos of any length and pick one as a cover. Open your catalog and watch that truck roll by, and by, and by…
+
+Videos loop automatically, muted and free of playback controls. Scroll past one and it pauses. Scroll back and it picks up where it left off. Your original files stay untouched, and you can jump straight to their folder from Truckfolio.
 
 ### 🚛 Built-in brand & model database
 
@@ -230,12 +247,13 @@ Did a Scania sneak into your photo of a Mercedes-Benz?
 
 Click **Tag another vehicle** on the truck’s page or in the photo viewer. Search by plate or browse the thumbnails, pick the Scania, then drag its tag onto the truck.
 
-Tags stay out of sight until you move the pointer nearby. Click a tag or a truck’s name below the photo to jump to its catalog entry.
+Tags stay out of sight until you move the pointer nearby. Click a tag or a truck’s name below the photo or video to jump to its catalog entry.
 
-Tagged the wrong truck? Hover over the tag and press Delete, or choose **Remove tag** in the **Tagged** list. Only that tag on that photo is removed.
+Tagged the wrong truck? Hover over the tag and press Delete, or choose **Remove tag** in the **Tagged** list. Only that tag on the current photo or video is removed.
 
 ### 🧰 And more
 
+- Scroll horizontally through thumbnails with the mouse wheel when viewing or editing a truck
 - Large / Medium / Small catalog card sizes
 - Batch vehicle selection
 - Duplicate-photo detection
