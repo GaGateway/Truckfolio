@@ -1,3 +1,4 @@
+import { checkPersistence, requestPersistence } from './persistence.js';
 import { handleHorizontalWheel } from './horizontalScroll.js';
 import { createPhotoTags } from './photoTags.js';
 import { createVehicle, db, deleteVehicle, findVehicleByPlate, getVehicle, knownPhotoHashes, listPhotoRecords, listVehicles, setCover, setSetting, updateVehicle } from './db.js';
@@ -285,7 +286,7 @@ async function bootstrap() {
     if (!localStorage.getItem("truckfolio_web_welcome"))
         showWelcome();
     void bindAppDragDrop();
-    console.log('%c⚙ TRUCKFOLIO Web v0.2.3 — The Omnissiah watches over your garage', 'color: #e8e8e3; background: #1c1c19; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: bold;');
+    console.log('%c⚙ TRUCKFOLIO Web v0.2.4 — The Omnissiah watches over your garage', 'color: #e8e8e3; background: #1c1c19; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: bold;');
 }
 function shell(content) {
     return `
@@ -311,11 +312,11 @@ function shell(content) {
             ${t('settings')}
           </button>
         </nav>
-        <div class="sidebar-footer">Web · v0.2.3</div>
+        <div class="sidebar-footer">Web · v0.2.4</div>
       </aside>
       <main class="main">
         <header class="topbar">
-          <div class="mobile-wordmark">Truckfolio <span>WEB · 0.2.3</span></div>
+          <div class="mobile-wordmark">Truckfolio <span>WEB · 0.2.4</span></div>
           <div class="search"><input id="searchInput" value="${esc(state.search)}" placeholder="${esc(t('searchPlaceholder'))}" /></div>
           <button id="addVehicleBtn" class="primary">${t('addVehicle')}</button>
         </header>
@@ -418,6 +419,7 @@ function renderMasonry(vehicles) {
     if (!vehicles.length)
         return '';
     const count = masonryColumnCount();
+    lastMasonryColumns = count;
     const buckets = Array.from({ length: count }, () => []);
     const heights = Array.from({ length: count }, () => 0);
     for (const vehicle of vehicles) {
@@ -682,7 +684,7 @@ function renderSettings() {
         <div class="storage-path"><strong>IndexedDB · ${web('此浏览器', 'This browser')}</strong><span id="webStorageInfo">${web('计算中…', 'Calculating…')}</span><span id="webBackupTime"></span></div>
         <div class="settings-note web-warning">${web('照片和资料只保存在此浏览器！如果清除网站数据、卸载应用或更换网址，可能导致图鉴丢失 qwq。请定期导出完整数据 ZIP！并保存到其他位置~', 'Photos and records are stored only in this browser. Clearing site data, uninstalling the app or changing the site address may lose the library. Export a full ZIP regularly and keep it elsewhere.')}</div>
         <div class="settings-inline-actions"><button class="primary" id="exportBackupBtn">${web('导出完整备份', 'Export full backup')}</button><button class="secondary" id="importBackupBtn">${web('恢复备份', 'Restore backup')}</button><button class="secondary" id="persistBtn">${web('申请持久存储', 'Request persistent storage')}</button></div>
-        <div class="settings-note">${web('单个备份 ZIP 必须小于 4 GB，超大图库请注意哦！', 'A single backup ZIP must be smaller than 4 GB. Keep this in mind for very large libraries!')}</div><div class="settings-note" id="persistStatus"></div><button class="danger erase-data" id="eraseDataBtn">${web("删除数据", "Delete local data")}</button>
+        <div class="settings-note">${web('单个备份 ZIP 必须小于 4 GB，超大图库请注意哦！', 'A single backup ZIP must be smaller than 4 GB. Keep this in mind for very large libraries!')}</div><div class="settings-note" id="persistStatus" role="status" aria-live="polite"></div><button class="danger erase-data" id="eraseDataBtn">${web("删除数据", "Delete local data")}</button>
       </section>
       <section class="settings-card"><h3>${web('照片缓存画质', 'Cached photo resolution')}</h3><div class="theme-choice quality-choice">${[1600, 2400, 3600].map(n => `<button data-quality="${n}" class="${Number(localStorage.getItem('truckfolio_web_quality') || 2400) === n ? 'active' : ''}">${n}px</button>`).join('')}</div><div class="settings-note">${web('最长边限制，仅对之后导入的照片生效~', 'Maximum long edge, applies to future imports only~')}</div></section>
       <section class="settings-card"><h3>${web('竖图缩略图', 'Portrait thumbnails')}</h3>${settingSwitch('portraitQuality', web('高清竖图缩略图', 'High-quality portrait thumbnails'), web('竖图在屏幕上占比更大！关闭可以节省一点存储空间，但可能会变模糊 :p。开启后新竖图缩略图最长边 1440px，旧图优先用已有缓存大图。关闭不会重新压缩已保存的高清缩略图。', 'Portraits occupy more screen space! Turn off to save a little storage on future imports, but previews may look blurry :p. New portraits use a 1440px long edge. Existing portraits can use their cached larger image; disabling does not recompress saved HD thumbnails.'), localStorage.getItem('truckfolio_web_portrait') !== '0')}</section>
@@ -995,6 +997,41 @@ function bindSettingsEvents() {
     });
     const info = document.querySelector('#webStorageInfo');
     const status = document.querySelector('#persistStatus');
+    const persistBtn = document.querySelector('#persistBtn');
+    let permissionRevision = 0;
+    const permissionLabel = web('申请持久存储', 'Request persistent storage');
+    const paintPermission = (result, requested = false) => {
+        const messages = {
+            checking: web('正在检查持久存储状态…', 'Checking persistent storage…'),
+            requesting: web('正在申请持久存储…', 'Requesting persistent storage…'),
+            granted: web('获得持久存储啦！XD 仍然记得定期备份哦~', 'Persistent storage granted! XD Remember to back up regularly~'),
+            'not-granted': requested ? web('浏览器暂未批准持久存储qwq，请记得定期备份！', 'The browser did not grant persistent storage qwq. Remember to back up regularly!') : web('尚未获得持久存储。', 'Persistent storage not granted.'),
+            unsupported: web('当前浏览器不支持持久存储申请 :(', 'This browser does not support persistent storage requests :('),
+            error: web('无法确认持久存储状态qwq，请稍后重试并定期备份！', 'Could not confirm persistent storage qwq. Try again later and back up regularly!')
+        };
+        if (status) {
+            status.textContent = messages[result];
+            status.dataset.state = result;
+        }
+        if (persistBtn) {
+            persistBtn.disabled = ['granted', 'unsupported', 'requesting', 'checking'].includes(result);
+            persistBtn.textContent = result === 'granted' ? web('已获得持久存储', 'Persistent storage granted') : result === 'requesting' ? messages.requesting : result === 'unsupported' ? web('不支持持久存储', 'Persistent storage unavailable') : permissionLabel;
+            persistBtn.setAttribute('aria-busy', String(result === 'requesting' || result === 'checking'));
+        }
+    };
+    paintPermission('checking');
+    const initialRevision = permissionRevision;
+    void checkPersistence(navigator.storage).then(result => { if (permissionRevision === initialRevision)
+        paintPermission(result); });
+    persistBtn?.addEventListener('click', async () => {
+        permissionRevision++;
+        paintPermission('requesting');
+        // Invoke directly from the user gesture; do not await quota or other work first.
+        const result = await requestPersistence(navigator.storage);
+        paintPermission(result, true);
+        if (persistBtn.isConnected)
+            toast(status?.textContent || '');
+    });
     const backupTime = document.querySelector('#webBackupTime');
     const refreshStorage = async () => {
         const bytes = await cachedBytes();
@@ -1004,9 +1041,6 @@ function bindSettingsEvents() {
         const last = localStorage.getItem('truckfolio_web_backup');
         if (backupTime)
             backupTime.textContent = last ? `${web('最近发起导出', 'Last export initiated')}: ${new Date(last).toLocaleString()}` : web('尚未导出备份', 'No backup exported yet');
-        const persistent = await navigator.storage?.persisted?.().catch(() => false);
-        if (status)
-            status.textContent = persistent ? web('已获得持久存储；仍需备份。', 'Persistent storage granted; backups are still needed.') : web('尚未获得持久存储。', 'Persistent storage not granted.');
     };
     void refreshStorage().catch(e => toast(String(e)));
     const run = (selector, action) => document.querySelector(selector)?.addEventListener('click', async (e) => { const btn = e.currentTarget; btn.disabled = true; try {
@@ -1027,8 +1061,6 @@ function bindSettingsEvents() {
         return; if (!await askDialog(web('真的要删吗！？', 'Really delete everything!?'), web('删除！', 'Delete!'), web('取消！', 'Cancel!')))
         return; await eraseCatalog(); localStorage.removeItem('truckfolio_web_backup'); location.reload(); });
     document.querySelector('#portraitQuality')?.addEventListener('change', async (e) => { const val = e.target.checked ? '1' : '0'; await setSetting('web_portrait', val); localStorage.setItem('truckfolio_web_portrait', val); });
-    run('#persistBtn', async () => { if (!navigator.storage?.persist)
-        throw Error(web('浏览器不支持该功能', 'Browser does not support this feature')); await navigator.storage.persist(); await refreshStorage(); });
     document.querySelectorAll('[data-quality]').forEach(btn => btn.onclick = async () => { const quality = btn.dataset.quality || '2400'; try {
         await setSetting('web_quality', quality);
         localStorage.setItem('truckfolio_web_quality', quality);
@@ -2113,7 +2145,12 @@ async function openVehicleModal(existing, initialDropPaths = []) {
 }
 let resizeTimer;
 let lastMasonryColumns = masonryColumnCount();
+let lastLayoutWidth = window.innerWidth;
 window.addEventListener('resize', () => {
+    // Mobile address/tool bars change viewport height while scrolling.
+    if (window.innerWidth === lastLayoutWidth)
+        return;
+    lastLayoutWidth = window.innerWidth;
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
         const columns = masonryColumnCount();
